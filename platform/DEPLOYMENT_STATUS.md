@@ -93,6 +93,8 @@ IMAP_USER=comercial@alesyaediciones.com
 # IMAP_PASS, IMAP_HOST=mail.alesyaediciones.com, IMAP_PORT=993, IMAP_MAILBOX=INBOX
 # Borradores con IA y Harvey (opcionales):
 # ANTHROPIC_API_KEY, CRM_AI_MODEL=claude-haiku-5-5, HARVEY_SYNC_TOKEN
+# Biblioteca privada de Robótica (ver "Biblioteca privada de Robótica"); sin ella nadie entra:
+# LIBROS_ROBOTICA_CLAVE
 # Solo al pasar al dominio principal (ver "Cambio al dominio principal"):
 # CANONICAL_REDIRECT=1
 ```
@@ -144,6 +146,16 @@ Después del cambio definitivo de dominio, la URL será:
 ```text
 https://www.alesyaediciones.com/api/webhooks/wompi
 ```
+
+## Biblioteca privada de Robótica (`/libros-robotica`)
+
+Vista privada para hojear los libros del estudiante de Robótica Educativa (Prejardín a Once, agrupados en Preescolar, Primaria y Bachillerato; cada nivel y cada libro con el aire de sus portadas: acento y fondo del visor salen de `tono` y `fondo` en `libros.json`; los libros apaisados, como Prejardín, se ven de a una página) sin compartir los PDF: un visor con hoja que se vira, zoom e índice de miniaturas. Cada página es una imagen WebP de baja resolución con marca de agua («ALESYA EDICIONES · VISTA PREVIA»); no hay botón de descarga y el PDF original nunca llega al servidor.
+
+- **Acceso:** una clave compartida, en la variable `LIBROS_ROBOTICA_CLAVE` (mínimo 8 caracteres; también hace falta `ADMIN_SESSION_SECRET`, que ya existe). Quien la escribe recibe una cookie firmada de 30 días; si se cambia la clave, todas las cookies anteriores dejan de valer. El equipo con sesión del panel entra sin clave. Sin la variable, la ruta responde «no disponible» y no entra nadie. Los intentos tienen límite por IP (8 cada 15 minutos) y global.
+- **Dónde viven las imágenes:** en la carpeta privada de datos, no en el repositorio ni en el paquete: `<ALESYA_DATA_DIR>/libros-robotica/` (en cPanel, `/home/alesyaed/alesya-data/libros-robotica/`). Los despliegues no la tocan. Estructura: `libros.json` (título, área, páginas y proporción de cada libro) y una carpeta por libro (`robotica-primero/`) con `p001.webp`… (página) y `t001.webp`… (miniatura). Solo `/libros-robotica/imagen/<libro>/<archivo>` las entrega, y solo con acceso; el nombre se valida contra `libros.json` antes de tocar el disco.
+- **Cómo cargar o actualizar los libros:** en el equipo de edición se generan con `scripts/build.py` (Presentacion_Libros, fuera de este repositorio), que lee el PDF digital de cada libro. Se sube `libros-robotica.zip` por el Administrador de archivos de cPanel a `/home/alesyaed/alesya-data/`, se extrae allí (queda `alesya-data/libros-robotica/`) y se borra el zip. No hace falta reiniciar la app: el catálogo se lee del disco en cada visita.
+- **No se indexa:** `noindex` en las páginas, `X-Robots-Tag` en las imágenes y la ruta está en `robots.txt`.
+- **Alcance real de la protección:** quien tenga la clave puede hacer capturas de pantalla (llevan la marca de agua). Es una vista previa, no un DRM. Para revocar el acceso a todos, cambiar `LIBROS_ROBOTICA_CLAVE`.
 
 ## Auditoría de seguridad (24 de septiembre de 2026)
 
