@@ -1,0 +1,114 @@
+/* Biblioteca privada de Robótica: pantalla de la clave, catálogo y visor de libros (prefijo lv- para el visor). */
+
+/* ── Clave y catálogo ───────────────────────────────────────────────────── */
+.libros-page { padding:56px 0 0; min-height:60vh; }
+.libros-nota { padding-bottom:12px; }
+.libros-title { margin:0 0 14px; font-size:clamp(40px,6vw,76px); line-height:.95; letter-spacing:-.05em; font-weight:750; color:var(--ink); }
+.libros-lead { max-width:620px; margin:0 0 30px; font-size:18px; line-height:1.6; color:var(--muted); }
+.libros-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:32px 24px; align-items:end; }
+.libros-card { display:flex; flex-direction:column; gap:4px; color:var(--ink); text-decoration:none; }
+.libros-card:focus-visible, .libros-salir:focus-visible, .libros-form :focus-visible { outline:3px solid var(--signal-cyan); outline-offset:3px; }
+.libros-tapa { position:relative; display:block; aspect-ratio:612 / 792; margin-bottom:10px; overflow:hidden; background:#dfe3dc; border-radius:3px 8px 8px 3px;
+  box-shadow:0 1px 2px rgba(16,24,40,.25), 0 14px 26px -10px color-mix(in srgb, var(--tono, #101828) 55%, #101828); transition:transform .25s, box-shadow .25s; }
+.libros-tapa.is-ancha { aspect-ratio:1.5285; }
+.libros-tapa::after { content:""; position:absolute; inset:0 auto 0 0; width:7px; background:linear-gradient(90deg, rgba(0,0,0,.28), transparent); }
+.libros-tapa img { width:100%; height:100%; object-fit:cover; display:block; }
+.libros-card:hover .libros-tapa, .libros-card:focus-visible .libros-tapa { transform:translateY(-6px); box-shadow:0 2px 3px rgba(16,24,40,.25), 0 24px 36px -14px rgba(16,24,40,.5); }
+.libros-card strong { font-size:16px; letter-spacing:-.01em; }
+.libros-card small { font-size:13px; color:var(--muted); }
+.libros-card em { align-self:flex-start; margin-top:6px; padding:3px 10px; background:color-mix(in srgb, var(--tono, #697282) 16%, white); color:color-mix(in srgb, var(--tono, #697282) 70%, black); font-style:normal; font-size:11px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
+.libros-vacio, .libros-nota { color:var(--muted); font-size:14px; }
+.libros-nota { margin:44px 0 12px; }
+.libros-salir { display:inline-flex; align-items:center; gap:8px; padding:8px 0; border:0; background:none; color:#596476; font:inherit; font-size:13px; text-decoration:underline; cursor:pointer; }
+.libros-salir:disabled { opacity:.6; cursor:wait; }
+
+.libros-gate { max-width:520px; padding:48px 0; text-align:left; }
+.libros-gate > svg { color:var(--ink); margin-bottom:18px; }
+.libros-gate h1 { margin:0 0 14px; font-size:clamp(36px,5vw,56px); line-height:.98; letter-spacing:-.05em; font-weight:750; }
+.libros-gate > p:not(.eyebrow) { margin:0 0 24px; font-size:17px; line-height:1.6; color:var(--muted); }
+.libros-form { display:grid; gap:10px; max-width:380px; }
+.libros-form label { font-size:12px; text-transform:uppercase; letter-spacing:.12em; font-weight:800; color:#596476; }
+.libros-form input { height:52px; padding:0 16px; border:1px solid var(--line); background:white; font:inherit; font-size:17px; }
+.libros-form input[aria-invalid="true"] { border-color:#c0392b; }
+.libros-form .button:disabled { opacity:.6; cursor:wait; transform:none; }
+.libros-error { margin:0; font-size:14px; color:#b42318; }
+
+/* Cada nivel con el aire de sus libros */
+.libros-nivel { padding:44px 0 52px; }
+.libros-nivel header { margin-bottom:26px; }
+.libros-nivel h2 { margin:0; font-size:clamp(26px,3.4vw,37px); letter-spacing:-.02em; font-weight:750; }
+.libros-nivel header p { margin:5px 0 0; font-size:15px; }
+/* Preescolar: miel y espacio (Bea, las abejas y la nave de las portadas) */
+.libros-nivel-pre { background:radial-gradient(circle at 12% 20%, rgba(245,158,27,.16) 0 70px, transparent 71px), radial-gradient(circle at 88% 70%, rgba(139,85,221,.12) 0 110px, transparent 111px), linear-gradient(180deg,#fff4dc,#ffe7b8); color:#4a2d00; }
+.libros-nivel-pre h2 { color:#b4580a; }
+.libros-nivel-pre h2::after { content:""; display:inline-block; vertical-align:middle; margin-left:14px; width:34px; height:30px; background:#f59e1b; clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%); }
+.libros-nivel-pre header p, .libros-nivel-pre .libros-card, .libros-nivel-pre .libros-card small { color:#8a5a1a; }
+.libros-nivel-pre .libros-card strong { color:#4a2d00; }
+/* Primaria: banco de proyectos, claro y azul */
+.libros-nivel-pri { background:linear-gradient(180deg,#eef3fd,#e3ecfb); }
+.libros-nivel-pri h2 { color:#2a5bc0; }
+.libros-nivel-pri h2::after { content:""; display:block; width:56px; height:5px; margin-top:10px; border-radius:3px; background:linear-gradient(90deg,#2f6fe0,#1f9d8a,#8b55dd); }
+.libros-nivel-pri header p, .libros-nivel-pri .libros-card small { color:#52638f; }
+.libros-nivel-pri .libros-card strong { color:#16264d; }
+/* Bachillerato: arcade / neón */
+.libros-nivel-bach { background:#0f0d24 linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/34px 34px; background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px); background-size:34px 34px; color:#e8e9ff; }
+.libros-nivel-bach h2 { font-family:Consolas,"Cascadia Mono",ui-monospace,monospace; text-transform:uppercase; letter-spacing:.06em; color:#3ddc5a; text-shadow:0 0 18px rgba(61,220,90,.45); }
+.libros-nivel-bach header p { color:#9aa0d6; font-family:Consolas,ui-monospace,monospace; font-size:13px; }
+.libros-nivel-bach .libros-card strong { color:#e8e9ff; }
+.libros-nivel-bach .libros-card small { color:#9aa0d6; }
+.libros-nivel-bach .libros-card em { background:rgba(255,255,255,.1); color:var(--tono); }
+.libros-nivel-bach .libros-tapa { box-shadow:0 0 0 1px color-mix(in srgb, var(--tono) 60%, transparent), 0 14px 30px -10px color-mix(in srgb, var(--tono) 70%, transparent); }
+
+/* ── Visor ──────────────────────────────────────────────────────────────── */
+.lv-root { --visor:#161829; --visor2:color-mix(in srgb, var(--visor) 86%, #fff); --acento:#e8590c; position:fixed; inset:0; z-index:300; overflow:hidden; background:var(--visor); color:#e9eaf5; -webkit-user-select:none; user-select:none; font-family:inherit; }
+.lv-root img { -webkit-user-drag:none; }
+.lv-root :focus-visible { outline:3px solid var(--signal-cyan); outline-offset:2px; }
+.lv-barra { position:fixed; left:0; right:0; top:0; height:54px; display:flex; align-items:center; gap:10px; padding:0 14px; z-index:20; background:linear-gradient(var(--visor), transparent); transition:opacity .3s; }
+.lv-barra-inf { top:auto; bottom:0; height:60px; background:linear-gradient(transparent, var(--visor)); }
+.lv-calma .lv-barra { opacity:0; pointer-events:none; }
+.lv-titulo { flex:1; min-width:0; font-weight:700; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.lv-titulo small { margin-left:8px; font-weight:400; opacity:.65; }
+.lv-relleno { flex:1; }
+.lv-btn { width:40px; height:40px; display:grid; place-items:center; flex:none; border:0; border-radius:12px; background:rgba(255,255,255,.1); color:inherit; cursor:pointer; text-decoration:none; }
+.lv-btn:hover { background:rgba(255,255,255,.2); }
+.lv-btn:disabled { opacity:.3; cursor:default; }
+.lv-btn[aria-pressed="true"] { background:var(--acento); }
+.lv-contador { min-width:7.5em; text-align:center; font-size:14px; font-variant-numeric:tabular-nums; }
+.lv-ir { width:62px; height:36px; border:0; border-radius:10px; background:rgba(255,255,255,.12); color:inherit; text-align:center; font:inherit; }
+.lv-progreso { position:fixed; left:0; bottom:0; height:3px; width:0; z-index:25; background:var(--acento); transition:width .4s; }
+
+.lv-escena { position:fixed; inset:54px 0 60px 0; display:grid; place-items:center; overflow:hidden; }
+.lv-libro { position:relative; display:flex; perspective:2600px; transform:translateX(var(--tx,0px)) scale(var(--z,1)); transform-origin:var(--ox,50%) var(--oy,50%);
+  transition:transform .7s cubic-bezier(.3,.7,.2,1); will-change:transform; cursor:zoom-in; }
+.lv-zoom .lv-libro { cursor:zoom-out; }
+.lv-mitad { position:relative; width:var(--pw); height:var(--ph); background:#fff; }
+.lv-mitad img { width:100%; height:100%; display:block; pointer-events:none; }
+.lv-mitad.lv-izq { border-radius:6px 0 0 6px; box-shadow:inset -22px 0 26px -20px rgba(0,0,0,.45); }
+.lv-mitad.lv-der { border-radius:0 6px 6px 0; box-shadow:inset 22px 0 26px -20px rgba(0,0,0,.45); }
+.lv-mitad.lv-vacia { background:transparent; box-shadow:none; }
+.lv-mitad.lv-vacia img { display:none; }
+.lv-sombra { position:absolute; left:0; right:0; bottom:-18px; height:30px; background:radial-gradient(ellipse at center, rgba(0,0,0,.55), transparent 70%); filter:blur(6px); pointer-events:none; }
+.lv-hoja { position:absolute; top:0; z-index:5; display:none; width:var(--pw); height:var(--ph); transform-style:preserve-3d; }
+.lv-hoja.lv-der { left:var(--pw); transform-origin:left center; }
+.lv-hoja.lv-izq { left:0; transform-origin:right center; }
+.lv-cara { position:absolute; inset:0; overflow:hidden; background:#fff; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+.lv-cara img { width:100%; height:100%; display:block; }
+.lv-reverso { transform:rotateY(180deg); }
+.lv-zona { position:absolute; top:0; bottom:0; width:18%; z-index:8; padding:0; border:0; background:none; cursor:pointer; }
+.lv-zona-a { left:0; } .lv-zona-s { right:0; }
+.lv-zona-a:hover { background:linear-gradient(90deg, rgba(255,255,255,.07), transparent); }
+.lv-zona-s:hover { background:linear-gradient(270deg, rgba(255,255,255,.07), transparent); }
+.lv-zoom .lv-zona { display:none; }
+
+.lv-indice { position:fixed; top:0; bottom:0; left:0; z-index:40; width:min(360px,92vw); display:flex; flex-direction:column; background:var(--visor2); transform:translateX(-102%); transition:transform .3s; box-shadow:12px 0 40px rgba(0,0,0,.4); }
+.lv-indice.lv-abierto { transform:none; }
+.lv-indice header { display:flex; align-items:center; justify-content:space-between; padding:14px 16px; font-weight:700; }
+.lv-mini { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; align-content:start; padding:4px 14px 24px; overflow:auto; }
+.lv-mini button { padding:0; border:0; background:none; color:inherit; font:inherit; font-size:11px; text-align:center; cursor:pointer; }
+.lv-mini img { display:block; width:100%; aspect-ratio:var(--ratio, .7727); object-fit:cover; border-radius:3px; background:#fff; outline:2px solid transparent; }
+.lv-mini button.lv-actual img { outline-color:var(--acento); }
+.lv-velo { position:fixed; inset:0; z-index:35; display:none; background:rgba(0,0,0,.45); }
+.lv-velo.lv-abierto { display:block; }
+.lv-ayuda { position:fixed; left:50%; bottom:76px; z-index:15; transform:translateX(-50%); padding:8px 16px; border-radius:99px; background:rgba(255,255,255,.12); backdrop-filter:blur(6px); font-size:13px; pointer-events:none; transition:opacity .6s; }
+@media (max-width:700px) { .lv-ayuda { width:max-content; max-width:88vw; text-align:center; bottom:70px; } .lv-contador { min-width:5.5em; } .lv-titulo small { display:none; } }
+@media (prefers-reduced-motion:reduce) { .lv-libro, .lv-progreso { transition:none; } }

@@ -9,11 +9,13 @@ const RobotChat = dynamic(() => import("@/components/robot-chat").then((module) 
 /**
  * El asistente Bambú se descarga cuando el navegador queda libre, no con la página: así no compite con el
  * contenido principal (título, video, productos) por la red ni por el hilo de la interfaz. La propuesta viva no lo
- * carga: tiene su propio contacto con el asesor y un modo presentación a pantalla completa.
+ * carga: tiene su propio contacto con el asesor y un modo presentación a pantalla completa. La biblioteca privada de
+ * Robótica (/libros-robotica) tampoco: su visor ocupa la pantalla y la mascota animada lo haría ir a tirones.
  */
 export function RobotChatLoader() {
   const [ready, setReady] = useState(false);
-  const hidden = usePathname().startsWith("/propuesta/");
+  const pathname = usePathname();
+  const hidden = pathname.startsWith("/propuesta/") || pathname === "/libros-robotica" || pathname.startsWith("/libros-robotica/");
   useEffect(() => {
     const start = () => setReady(true);
     if ("requestIdleCallback" in window) {
