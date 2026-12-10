@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { Visor } from "@/components/libros/visor";
 import { hasLibrosAccess, librosConfigured } from "@/lib/libros/access";
-import { findLibro } from "@/lib/libros/catalog";
+import { findLibro, loadIntro } from "@/lib/libros/catalog";
 import { BOOK_SLUG } from "@/lib/libros/names";
 import { pageMetadata } from "@/lib/seo";
 
@@ -18,5 +18,5 @@ export default async function LibroPage({ params }: PageProps<"/libros-robotica/
   if (!librosConfigured() || !(await hasLibrosAccess())) redirect("/libros-robotica");
   const libro = BOOK_SLUG.test(slug) ? await findLibro(slug) : null;
   if (!libro) notFound();
-  return <Visor libro={libro} />;
+  return <Visor libro={libro} intro={await loadIntro(libro.slug)} />;
 }
