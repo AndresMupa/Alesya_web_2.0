@@ -38,3 +38,56 @@ export function imagePageNumber(file: string, total: number): number | null {
   const page = Number(file.slice(1, -5));
   return page >= 1 && page <= total ? page : null;
 }
+
+/* ── Introducción narrada: texto de cada sección y, si ya se generó, el audio de Sofía ─────────────────────────── */
+export type IntroSeccion = { id: string; titulo: string; texto: string; inicio: number };
+/** `audio` es el nombre del mp3 (sin extensión) o null si todavía no se grabó: entonces solo se lee. */
+export type IntroPista = { audio: string | null; titulo: string; duracion: number; secciones: IntroSeccion[] };
+export type Intro = { voz: string; pistas: IntroPista[] };
+
+export const NIVEL_AUDIO = /^nivel-(?:pre|reg)$/;
+export const AUDIO_FILE = /^([a-z0-9]+(?:-[a-z0-9]+){0,4})\.mp3$/;
+
+const record = (value: unknown): Record<string, unknown> | null => (value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null);
+
+function sections(raw: unknown, marks: Record<string, unknown> | null): IntroSeccion[] | null {
+  if (!Array.isArray(raw) || raw.length < 1 || raw.length > 12) return null;
+  const starts = new Map<string, number>();
+  if (marks && Array.isArray(marks.secciones)) {
+    for (const mark of marks.secciones) {
+      const item = record(mark);
+      if (item && typeof item.id === "string" && typeof item.inicio === "number" && item.inicio >= 0 && item.inicio < 3600) starts.set(item.id, item.inicio);
+    }
+  }
+  const out: IntroSeccion[] = [];
+  for (const entry of raw) {
+    const item = record(entry);
+    if (!item || !text(item.id, 40) || !text(item.titulo, 120) || !text(item.texto, 4000)) return null;
+    out.push({ id: item.id, titulo: item.titulo, texto: item.texto, inicio: starts.get(item.id) ?? 0 });
+  }
+  return out;
+}
+
+/**
+ * Arma la introducción de un libro: primero la estrategia de su nivel (Preescolar o Primaria y Bachillerato), luego lo propio
+ * del libro. `raw` es introducciones.json y `marks` es audio/marcas.json (duración y segundo de inicio de cada sección).
+ * Si una pista no tiene audio todavía, se muestra solo el texto. Devuelve null si no hay nada que mostrar.
+ */
+export function buildIntro(raw: unknown, marks: unknown, slug: string): Intro | null {
+  const data = record(raw);
+  if (!data || !BOOK_SLUG.test(slug)) return null;
+  const levels = record(data.niveles), books = record(data.libros), allMarks = record(marks);
+  const book = record(books?.[slug]);
+  if (!levels || !book || (book.nivel !== "pre" && book.nivel !== "reg")) return null;
+  const level = record(levels[book.nivel]);
+  if (!level || !text(level.titulo, 120)) return null;
+  const pistas: IntroPista[] = [];
+  for (const [audio, titulo, rawSections] of [[`nivel-${book.nivel}`, level.titulo, level.secciones], [slug, "Este libro", book.secciones]] as const) {
+    const mark = record(allMarks?.[audio]);
+    const list = sections(rawSections, mark);
+    if (!list) continue;
+    const duracion = typeof mark?.duracion === "number" && mark.duracion > 0 && mark.duracion < 3600 ? mark.duracion : 0;
+    pistas.push({ audio: duracion ? audio : null, titulo, duracion, secciones: list });
+  }
+  return pistas.length ? { voz: text(data.voz, 40) ? data.voz : "Sofía", pistas } : null;
+}

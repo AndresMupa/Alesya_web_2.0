@@ -2,7 +2,7 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { dataDirectory } from "@/lib/storage";
-import { parseCatalog, type Libro } from "@/lib/libros/names";
+import { buildIntro, parseCatalog, type Intro, type Libro } from "@/lib/libros/names";
 
 // Las rutas llevan `/* turbopackIgnore: true */` (igual que en lib/english/files.ts) para que el rastreo de archivos de
 // Next no meta el proyecto entero en el paquete standalone.
@@ -25,3 +25,18 @@ export async function listLibros(): Promise<Libro[]> {
 }
 
 export const findLibro = async (slug: string) => (await listLibros()).find((book) => book.slug === slug) ?? null;
+
+export const libroAudioPath = (id: string) => path.join(/* turbopackIgnore: true */ librosDirectory(), "audio", `${id}.mp3`);
+
+/**
+ * Introducción narrada del libro: `libros-robotica/introducciones.json` (textos) y `libros-robotica/audio/marcas.json` + `audio/<id>.mp3`
+ * (la voz de Sofía). Si faltan, el visor funciona igual, sin introducción.
+ */
+export async function loadIntro(slug: string): Promise<Intro | null> {
+  const read = async (...parts: string[]) => {
+    try { return JSON.parse(await readFile(/* turbopackIgnore: true */ path.join(librosDirectory(), ...parts), "utf8")) as unknown; }
+    catch (error) { if ((error as NodeJS.ErrnoException).code !== "ENOENT") console.error("libros_intro_failed", error); return null; }
+  };
+  const [texts, marks] = await Promise.all([read("introducciones.json"), read("audio", "marcas.json")]);
+  return buildIntro(texts, marks, slug);
+}

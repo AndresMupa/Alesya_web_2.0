@@ -117,6 +117,7 @@ export function iniciarVisor(root: HTMLElement, libro: Libro): () => void {
   on(campoIr, "keydown", (e: KeyboardEvent) => { if (e.key === "Enter") { irPagina(parseInt(campoIr.value, 10)); campoIr.value = ""; campoIr.blur(); } e.stopPropagation(); });
   on(window, "keydown", (e: KeyboardEvent) => {
     if ((e.target as HTMLElement | null)?.tagName === "INPUT" || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (root.dataset.intro === "abierto") return;   // la introducción narrada maneja sus propias teclas
     const k = e.key;
     if (k === "ArrowRight" || k === "PageDown" || k === " ") { e.preventDefault(); sig(); }
     else if (k === "ArrowLeft" || k === "PageUp") { e.preventDefault(); ant(); }
