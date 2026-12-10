@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { AUDIO_FILE, BOOK_SLUG, buildIntro, DEFAULT_FONDO, DEFAULT_TONO, imagePageNumber, NIVEL_AUDIO, PAGE_IMAGE, parseCatalog } from "../lib/libros/names.ts";
+import { dayKey, parseVisits, summarize } from "../lib/libros/visitas-core.ts";
 
 const good = { slug: "robotica-primero", area: "Primaria", titulo: "Robótica Educativa · Primero", sub: "Libro del estudiante · 2027", paginas: 144, ratio: 0.77273, tono: "#2f6fe0", fondo: "#141c2b" };
 
@@ -64,4 +65,43 @@ test("solo se piden audios con nombre válido", () => {
   assert.equal(AUDIO_FILE.exec("robotica-primero.mp3")[1], "robotica-primero");
   assert.ok(NIVEL_AUDIO.test("nivel-pre") && NIVEL_AUDIO.test("nivel-reg") && !NIVEL_AUDIO.test("nivel-x"));
   for (const bad of ["../x.mp3", "a/b.mp3", "robotica-primero.wav", "robotica-primero.mp3.js", ".mp3", "A.mp3"]) assert.equal(AUDIO_FILE.exec(bad), null, bad);
+});
+
+const NOW = Date.UTC(2026, 11, 10, 18, 0, 0); // 10-dic-2026 13:00 en Colombia
+const at = (hoursAgo) => Math.floor(NOW / 1000 - hoursAgo * 3600);
+const line = (hoursAgo, l, e, v, x) => JSON.stringify({ t: at(hoursAgo), l, e, v, ...(x ? { x: 1 } : {}) });
+
+test("el día se cuenta en hora de Colombia, no en UTC", () => {
+  assert.equal(dayKey(Date.UTC(2026, 11, 10, 3, 0, 0)), "2026-12-09");  // 22:00 del 9 en Colombia
+  assert.equal(dayKey(Date.UTC(2026, 11, 10, 5, 0, 0)), "2026-12-10");
+});
+
+test("el archivo de eventos descarta líneas cortadas o fuera de forma", () => {
+  const text = ['{"t":1798', line(1, "robotica-primero", "abrir", "abc123def456"), "basura", line(1, "../x", "abrir", "abc123def456"), line(1, "robotica-primero", "otro", "abc123def456"), line(1, "robotica-primero", "abrir", "no valido!"), '{"t":"x"}'].join("\n");
+  assert.equal(parseVisits(text).length, 1);
+});
+
+test("el resumen cuenta aperturas, navegadores distintos y escuchas, y deja al equipo aparte", () => {
+  const text = [
+    line(1, "robotica-primero", "abrir", "aaaaaaaaaaaa"), line(2, "robotica-primero", "abrir", "aaaaaaaaaaaa"), line(2, "robotica-primero", "audio", "aaaaaaaaaaaa"),
+    line(3, "robotica-once", "abrir", "bbbbbbbbbbbb"), line(3, "robotica-once", "audio", "bbbbbbbbbbbb"), line(3, "robotica-once", "fin", "bbbbbbbbbbbb"),
+    line(30, "robotica-once", "abrir", "cccccccccccc"),          // ayer
+    line(24 * 40, "robotica-once", "abrir", "dddddddddddd"),     // fuera de los 30 días
+    line(1, "robotica-once", "abrir", "equipo", true),
+  ].join("\n");
+  const r = summarize(parseVisits(text), NOW);
+  assert.deepEqual(r.hoy, { aperturas: 3, navegadores: 2, escuchas: 2, completas: 1 });
+  assert.equal(r.semana.aperturas, 4);
+  assert.equal(r.mes.navegadores, 3);
+  assert.equal(r.equipo, 1);
+  assert.deepEqual(r.porLibro.map((b) => [b.libro, b.aperturas]), [["robotica-once", 2], ["robotica-primero", 2]]);
+  assert.equal(r.porDia.length, 14);
+  assert.equal(r.porDia[0].aperturas, 3);
+  assert.equal(r.ultima, at(1));
+});
+
+test("sin eventos el resumen queda en ceros", () => {
+  const r = summarize([], NOW);
+  assert.deepEqual(r.mes, { aperturas: 0, navegadores: 0, escuchas: 0, completas: 0 });
+  assert.equal(r.ultima, null);
 });

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Grid2x2, Headphones, Maximize, X, ZoomIn } from "lucide-react";
 import { IntroNarrada } from "@/components/libros/intro-narrada";
 import { iniciarVisor } from "@/components/libros/visor-motor";
+import { registrarVisita } from "@/components/libros/visitas-cliente";
 import type { Intro, Libro } from "@/lib/libros/names";
 
 /**
@@ -17,6 +18,7 @@ export function Visor({ libro, intro }: { libro: Libro; intro: Intro | null }) {
   const root = useRef<HTMLDivElement>(null);
   const [introOpen, setIntroOpen] = useState(Boolean(intro));
   useEffect(() => (root.current ? iniciarVisor(root.current, libro) : undefined), [libro]);
+  useEffect(() => { registrarVisita(libro.slug, "abrir"); }, [libro.slug]);
   useEffect(() => { if (root.current) root.current.dataset.intro = introOpen ? "abierto" : ""; }, [introOpen]);
   return <div className="lv-root" ref={root} data-lv="root" style={{ "--visor": libro.fondo, "--acento": libro.tono, "--ratio": libro.ratio } as CSSProperties}>
     <div className="lv-barra">
@@ -58,6 +60,6 @@ export function Visor({ libro, intro }: { libro: Libro; intro: Intro | null }) {
       <header><span>Páginas</span><button type="button" className="lv-btn" data-lv="indice-cerrar" aria-label="Cerrar"><X size={19} aria-hidden="true" /></button></header>
       <div className="lv-mini" data-lv="mini" />
     </aside>
-    {intro && introOpen && <IntroNarrada intro={intro} titulo={libro.titulo} onClose={() => setIntroOpen(false)} />}
+    {intro && introOpen && <IntroNarrada intro={intro} slug={libro.slug} titulo={libro.titulo} onClose={() => setIntroOpen(false)} />}
   </div>;
 }
