@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Headphones, Pause, Play, SkipBack, SkipForward, X } from "lucide-react";
+import { registrarVisita } from "@/components/libros/visitas-cliente";
 import type { Intro } from "@/lib/libros/names";
 
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
@@ -12,7 +13,7 @@ const RATES = [1, 1.15, 0.85] as const;
  * cómo manejarlo y cómo se reparten las páginas en la semana. El texto acompaña al audio (y se puede leer sin él).
  * Las pistas se encadenan: primero la estrategia del nivel y luego lo propio del libro.
  */
-export function IntroNarrada({ intro, titulo, onClose }: { intro: Intro; titulo: string; onClose: () => void }) {
+export function IntroNarrada({ intro, slug, titulo, onClose }: { intro: Intro; slug: string; titulo: string; onClose: () => void }) {
   const firstWithAudio = Math.max(0, intro.pistas.findIndex((pista) => pista.audio));
   const hasAudio = intro.pistas.some((pista) => pista.audio);
   const [idx, setIdx] = useState(firstWithAudio);
@@ -24,6 +25,7 @@ export function IntroNarrada({ intro, titulo, onClose }: { intro: Intro; titulo:
   const audio = useRef<HTMLAudioElement>(null);
   const dialog = useRef<HTMLDivElement>(null);
   const follow = useRef(true);        // si al cargar la pista debe empezar a sonar
+  const heard = useRef(false);        // ya se contó que empezó a escuchar
   const pending = useRef(0);          // segundo al que saltar al cargar la pista
   const pista = intro.pistas[idx];
 
@@ -51,7 +53,7 @@ export function IntroNarrada({ intro, titulo, onClose }: { intro: Intro; titulo:
   };
   const nextTrack = () => {
     const next = intro.pistas.findIndex((p, i) => i > idx && p.audio);
-    if (next >= 0) jump(next, 0, true); else { setPlaying(false); setTime(0); }
+    if (next >= 0) jump(next, 0, true); else { setPlaying(false); setTime(0); registrarVisita(slug, "fin"); }
   };
   const cycleRate = () => { const next = (rate + 1) % RATES.length; setRate(next); if (audio.current) audio.current.playbackRate = RATES[next]; };
 
@@ -75,7 +77,7 @@ export function IntroNarrada({ intro, titulo, onClose }: { intro: Intro; titulo:
             if (follow.current) play();
           }}
           onTimeUpdate={(event) => setTime(event.currentTarget.currentTime)}
-          onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
+          onPlay={() => { setPlaying(true); if (!heard.current) { heard.current = true; registrarVisita(slug, "audio"); } }} onPause={() => setPlaying(false)}
           onEnded={nextTrack} />
         <button type="button" className="lv-player-play" onClick={playing ? pause : play} aria-label={playing ? "Pausar" : "Escuchar"}>
           {playing ? <Pause size={26} aria-hidden="true" /> : <Play size={26} aria-hidden="true" />}
