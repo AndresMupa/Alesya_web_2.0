@@ -1,21 +1,23 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
-import { Brain, CircleHelp, Headphones, Link2, ListOrdered, Lock, RotateCcw, Star, TextCursorInput, Trophy, Type, Zap, type LucideIcon } from "lucide-react";
+import { Brain, CircleHelp, Clapperboard, Headphones, Link2, ListOrdered, Lock, RotateCcw, Star, TextCursorInput, Trophy, Type, Zap, type LucideIcon } from "lucide-react";
 import { CodeForm } from "@/components/english/code-form";
 import { Modal } from "@/components/english/modal";
 import {
   challengeQuestions, gapQuestions, LIGHTNING_SECONDS, lightningQuestions, listenQuestions, matchPairs, memoryDeck, orderable, orderQuestions, quizQuestions, seeded, shuffle, spellable,
   spellQuestions, starsFor, type ChoiceQuestion, type Question,
 } from "@/lib/english/play/engine";
-import { hasBadge, recordChallenge, recordLightning, starsOf, totalStars, unitKey } from "@/lib/english/play/progress";
+import { missionStars } from "@/lib/english/play/missions";
+import { hasBadge, hasSticker, recordChallenge, recordLightning, recordMission, starsOf, totalStars, unitKey } from "@/lib/english/play/progress";
 import type { UnitView } from "@/lib/english/play/units";
 import { MatchGame, MemoryGame } from "./boards";
+import { MissionPlayer } from "./mission-player";
 import { Lightning, QuestionRunner } from "./runners";
 import { SpeakButton } from "./question-view";
 import { speak, useProgress } from "./speech";
 
-type GameId = "match" | "memory" | "listen" | "quiz" | "gap" | "order" | "spell" | "challenge" | "lightning";
+type GameId = "match" | "memory" | "listen" | "quiz" | "gap" | "order" | "spell" | "challenge" | "lightning" | "mission";
 type Game = { id: GameId; title: string; text: string; icon: LucideIcon; available: (unit: UnitView) => boolean };
 
 const enough = (unit: UnitView) => unit.words.length >= 4;
@@ -32,10 +34,11 @@ const CHALLENGES: Game[] = [
   { id: "challenge", title: "Reto de la unidad", text: "10 preguntas mezcladas. Gana hasta 3 estrellas.", icon: Trophy, available: enough },
   { id: "lightning", title: "Reto relámpago", text: `${LIGHTNING_SECONDS} segundos: ¡todas las que puedas!`, icon: Zap, available: enough },
 ];
-const byId = (id: GameId) => [...PRACTICE, ...CHALLENGES].find((game) => game.id === id) as Game;
+const MISSION: Game = { id: "mission", title: "Misión en escena", text: "Escucha la orden en inglés y mueve los objetos de la escena.", icon: Clapperboard, available: (unit) => Boolean(unit.mission) };
+const byId = (id: GameId) => [...PRACTICE, ...CHALLENGES, MISSION].find((game) => game.id === id) as Game;
 
 type Session = { id: GameId; seed: number; done: Done | null };
-type Done = { headline: string; detail: string; stars?: number; record?: boolean };
+type Done = { headline: string; detail: string; stars?: number; record?: boolean; sticker?: string };
 
 const newSeed = () => Math.floor(Math.random() * 2147483647);
 const stars = (count: number) => "★".repeat(count) + "☆".repeat(3 - count);
@@ -76,6 +79,15 @@ export function PlayZone({ grade, ordinal, units }: { grade: number; ordinal: st
           save((current) => recordChallenge(current, key, count, correct));
           finish({ headline: `${correct} de ${total}`, detail: verdict(count), stars: count });
         }} />;
+      case "mission": {
+        const mission = unit.mission;
+        if (!mission) return null;
+        return <MissionPlayer key={session.seed} mission={mission} onFinish={(firstTry, count) => {
+          const earned = missionStars(firstTry, count);
+          save((current) => recordMission(current, key, earned));
+          finish({ headline: `¡Misión cumplida! ${mission.sticker}`, detail: `${firstTry} de ${count} órdenes a la primera. Ganaste la calcomanía «${mission.title}».`, stars: earned, sticker: mission.sticker });
+        }} />;
+      }
       case "lightning":
         return <Lightning questions={lightningQuestions(unit, rng, 60) as ChoiceQuestion[]} seconds={LIGHTNING_SECONDS} onFinish={(score, answered) => {
           const record = score > (progress.lightning[key] ?? 0);
@@ -88,11 +100,17 @@ export function PlayZone({ grade, ordinal, units }: { grade: number; ordinal: st
   }, [session?.id, session?.seed, session?.done, unit, key]);
 
   const total = totalStars(progress, grade);
+  const albumUnits = units.filter((item) => item.sticker);
+  const earned = albumUnits.filter((item) => hasSticker(progress, unitKey(grade, item.id))).length;
   const game = session ? byId(session.id) : null;
 
   return <div className="eng-play">
     <div className="eng-play-summary" aria-live="polite">
       <span className="eng-stars-total"><Star size={18} aria-hidden="true" /> <b>{total}</b> de {units.length * 3} estrellas</span>
+      {albumUnits.length > 0 && <span className="eng-album" role="img" aria-label={`Álbum: ${earned} de ${albumUnits.length} calcomanías`}>
+        <b>Álbum</b>
+        {albumUnits.map((item) => <i key={item.id} className={hasSticker(progress, unitKey(grade, item.id)) ? "is-got" : undefined} title={hasSticker(progress, unitKey(grade, item.id)) ? item.title : "Calcomanía por ganar"}>{hasSticker(progress, unitKey(grade, item.id)) ? item.sticker : "?"}</i>)}
+      </span>}
       <small>Tu progreso se guarda en este equipo. Si cambias de celular o computador, empiezas de nuevo.</small>
     </div>
 
@@ -116,6 +134,16 @@ export function PlayZone({ grade, ordinal, units }: { grade: number; ordinal: st
         <p>La primera unidad de cada grado es de muestra. Escribe el código de tu libro de {ordinal} para jugar las demás.</p>
         <CodeForm grade={grade} tone="light" />
       </div> : <>
+        {unit.mission && <>
+          <h3 className="eng-play-h">Misión en escena</h3>
+          <button type="button" className="eng-mission-card" onClick={() => open("mission")}>
+            <span className="eng-mission-sticker" aria-hidden="true">{hasSticker(progress, key) ? unit.mission.sticker : "❔"}</span>
+            <span><strong>{unit.mission.title}</strong><small>{unit.mission.story}</small>
+              <em>{hasSticker(progress, key) ? <>Calcomanía ganada · <span aria-label={`${progress.missions[key].stars} de 3 estrellas`}>{stars(progress.missions[key].stars)}</span></> : "Escucha, mira y mueve: gana la calcomanía de esta unidad"}</em></span>
+            <span className="eng-mission-go"><Clapperboard size={18} aria-hidden="true" /> Jugar</span>
+          </button>
+        </>}
+
         <h3 className="eng-play-h">Retos</h3>
         <div className="eng-games is-challenges">
           {CHALLENGES.filter((item) => item.available(unit)).map((item) => {
@@ -160,6 +188,7 @@ export function PlayZone({ grade, ordinal, units }: { grade: number; ordinal: st
     <Modal open={Boolean(session && game)} onClose={() => setSession(null)} title={game?.title ?? ""} subtitle={`Unit ${index + 1} · ${unit.title}`} size="large">
       <div className="eng-play-stage">
         {session?.done ? <div className="eng-result">
+          {session.done.sticker && <p className="eng-result-sticker" aria-hidden="true">{session.done.sticker}</p>}
           {session.done.stars !== undefined && <p className="eng-result-stars" aria-label={`${session.done.stars} de 3 estrellas`}>{stars(session.done.stars)}</p>}
           <h3>{session.done.headline}</h3>
           <p>{session.done.detail}</p>

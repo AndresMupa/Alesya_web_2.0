@@ -157,3 +157,71 @@
   .eng-clock.is-low, .eng-match-item.is-miss { animation:none; }
   .eng-game, .eng-option, .eng-memory-card, .eng-unit-tabs button { transition:none; }
 }
+
+/* ── Misiones en escena ───────────────────────────────────────────────────── */
+.eng-mission-card { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:18px; width:100%; text-align:left; padding:20px 24px; background:var(--tone-soft); border:1px solid var(--ink); cursor:pointer; transition:transform .2s, box-shadow .2s; }
+.eng-mission-card:hover { transform:translateY(-3px); box-shadow:0 16px 32px rgba(16,24,40,.14); }
+.eng-mission-card strong { display:block; font-size:20px; letter-spacing:-.01em; }
+.eng-mission-card small { display:block; margin-top:4px; color:#3d4756; font-size:14px; line-height:1.45; }
+.eng-mission-card em { display:block; margin-top:8px; font-style:normal; font-size:13px; font-weight:700; color:var(--muted); }
+.eng-mission-sticker { display:grid; place-items:center; width:64px; height:64px; font-size:34px; background:var(--paper); border:2px dashed var(--ink); border-radius:50%; }
+.eng-mission-go { display:inline-flex; align-items:center; gap:8px; padding:10px 16px; background:var(--ink); color:#fff; font-weight:700; font-size:14px; }
+@media (max-width:640px) { .eng-mission-card { grid-template-columns:auto 1fr; } .eng-mission-go { grid-column:1 / -1; justify-content:center; } }
+
+.eng-album { display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.eng-album b { font-size:14px; margin-right:4px; }
+.eng-album i { display:grid; place-items:center; width:34px; height:34px; font-style:normal; font-size:18px; color:var(--muted); background:var(--paper); border:2px dashed var(--line); border-radius:50%; }
+.eng-album i.is-got { border:2px solid var(--ink); background:var(--tone); color:inherit; }
+.eng-result-sticker { margin:0; font-size:72px; line-height:1; animation:eng-pop .6s cubic-bezier(.2,1.6,.4,1); }
+@keyframes eng-pop { from { transform:scale(.2) rotate(-25deg); opacity:0; } to { transform:none; opacity:1; } }
+
+.eng-mission { display:grid; gap:14px; container-type:inline-size; }
+.eng-mission-head { display:grid; gap:10px; }
+.eng-mission-dots { display:flex; gap:6px; }
+.eng-mission-dots i { flex:1; height:6px; background:var(--line); border-radius:3px; }
+.eng-mission-dots i.is-done { background:var(--ink); }
+.eng-mission-dots i.is-now { background:var(--tone); outline:1px solid var(--ink); }
+.eng-order { display:flex; align-items:center; gap:14px; padding:14px 18px; background:var(--ink); color:#fff; }
+.eng-order > div { display:grid; gap:2px; min-width:0; }
+.eng-order small { color:rgba(255,255,255,.7); font-size:12px; }
+.eng-order strong { font-size:clamp(20px, 3.4vw, 28px); letter-spacing:-.01em; line-height:1.2; }
+.eng-order em { font-style:normal; font-size:14px; color:var(--tone); }
+.eng-order-play { flex:none; display:grid; place-items:center; width:46px; height:46px; border:0; border-radius:50%; background:var(--tone); color:var(--ink); cursor:pointer; }
+.eng-order-play:disabled { opacity:.4; cursor:default; }
+.eng-order-es { justify-self:start; display:inline-flex; align-items:center; gap:6px; padding:2px 0; border:0; background:none; color:rgba(255,255,255,.8); font-size:13px; text-decoration:underline; cursor:pointer; }
+
+.eng-scene-wrap { width:100%; max-width:860px; margin-inline:auto; }
+.eng-scene { position:relative; width:100%; overflow:hidden; border:2px solid var(--ink); container-type:inline-size; user-select:none; touch-action:manipulation; }
+.eng-prop { position:absolute; display:block; white-space:nowrap; pointer-events:none; }
+.eng-placed { position:absolute; z-index:3; transform:translate(-50%, -50%); pointer-events:none; animation:eng-pop .4s cubic-bezier(.2,1.6,.4,1); }
+.eng-place { position:absolute; z-index:2; padding:0; background:transparent; border:2px dashed transparent; border-radius:8px; cursor:pointer; transition:background .15s, border-color .15s; }
+.eng-place.is-open { border-color:rgba(16,24,40,.35); background:rgba(255,255,255,.18); }
+.eng-place:hover:not(:disabled), .eng-place:focus-visible { border-color:var(--ink); background:rgba(255,255,255,.4); outline:none; }
+.eng-place.is-hint { border:3px solid var(--ink); background:rgba(255,213,74,.5); animation:eng-pulse 1s ease-in-out infinite; }
+.eng-place.is-ok { border:3px solid #1f9d55; background:rgba(31,157,85,.3); }
+@keyframes eng-pulse { 50% { background:rgba(255,213,74,.15); } }
+
+.eng-token { display:inline-grid; place-items:center; min-width:1.5em; padding:.12em; border-radius:50%; }
+.eng-mission-note { min-height:24px; text-align:center; font-size:15px; font-weight:600; color:#3d4756; }
+.eng-mission-note.is-ok { color:#1f7a45; font-size:18px; }
+.eng-mission-note.is-error { color:#b42318; }
+.eng-tray { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; min-height:84px; margin:0; padding:0; list-style:none; }
+.eng-tray.is-off { opacity:.45; }
+.eng-item { display:grid; justify-items:center; gap:4px; min-width:84px; padding:8px 10px; background:var(--paper); border:2px solid var(--line); cursor:grab; touch-action:none; user-select:none; transition:transform .15s, border-color .15s; }
+.eng-item:disabled { cursor:default; }
+.eng-item:hover:not(:disabled) { border-color:var(--ink); }
+.eng-item.is-selected { border-color:var(--ink); background:var(--tone); transform:translateY(-3px); }
+.eng-item.is-lifted { opacity:.35; }
+.eng-item small { font-size:12px; font-weight:600; color:#3d4756; }
+.eng-item .eng-token { font-size:34px; }
+.eng-ghost { position:fixed; z-index:100; transform:translate(-50%, -60%) scale(1.15); pointer-events:none; filter:drop-shadow(0 8px 10px rgba(0,0,0,.3)); }
+.eng-ghost .eng-token { font-size:44px; }
+@media (prefers-reduced-motion:reduce) { .eng-placed, .eng-result-sticker, .eng-place.is-hint { animation:none; } }
+@media (max-width:640px) {
+  .eng-tray { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; min-height:0; }
+  .eng-item { min-width:0; padding:6px 2px; gap:2px; }
+  .eng-item .eng-token { font-size:26px; }
+  .eng-item small { font-size:10px; line-height:1.15; text-align:center; }
+  .eng-order { padding:10px 12px; gap:10px; }
+  .eng-order-play { width:40px; height:40px; }
+}
