@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, CheckCircle2, Eye, MessageCircle } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Eye, Gamepad2, MessageCircle } from "lucide-react";
 import { ForgetAccessButton } from "@/components/english/access-controls";
 import { CodeForm } from "@/components/english/code-form";
 import { LevelLibrary } from "@/components/english/level-library";
@@ -80,6 +80,13 @@ export default async function EnglishLevelPage({ params, searchParams }: PagePro
         <span>Grados</span>
         {GRADES.map((item) => <Link key={item} href={`/ingles/grado-${item}`} aria-current={item === grade ? "page" : undefined} data-tone={levelOf(item).tone} className={item === grade ? "is-active" : undefined}>{item}°{!sample && access?.grades.has(item) && <CheckCircle2 size={12} aria-label="desbloqueado" />}</Link>)}
       </div></nav>
+
+      <section className="page-width" aria-label="Juegos y retos">
+        <div className="eng-play-band" data-tone={level.tone}>
+          <div><h2>Juegos y retos de {level.ordinal}</h2><p>Practica el vocabulario y las frases de cada unidad con parejas, memoria, frases y retos que dan estrellas. Funciona en el celular, sin cuenta.</p></div>
+          <Link className="button button-dark" href={`/ingles/${level.slug}/jugar`}><Gamepad2 size={17} aria-hidden="true" /> Jugar ahora</Link>
+        </div>
+      </section>
 
       <section className="section page-width eng-material" id="material">
         <div className="section-heading split-heading"><div><p className="eyebrow">Material de {level.ordinal}</p><h2>Unidad por unidad.</h2></div><p>{sample ? "Versión de muestra: elige el tipo de material o recorre las unidades en orden." : unlocked ? "Elige el tipo de material o recorre las unidades en orden." : "Los recursos con candado se abren con tu código; las muestras gratis puedes abrirlas ya."}</p></div>
