@@ -184,7 +184,7 @@
 
 /* ── Ventanas: canje, lector y videos ────────────────────────────────────── */
 html.eng-modal-open { overflow:hidden; }
-.eng-modal { padding:0; border:0; background:transparent; color:var(--ink); max-width:none; max-height:none; }
+.eng-modal { padding:0; margin:auto; border:0; background:transparent; color:var(--ink); max-width:none; max-height:none; }
 .eng-modal::backdrop { background:rgba(8,15,27,.74); backdrop-filter:blur(4px); }
 .eng-modal[open] { animation:eng-pop .18s ease-out; }
 @keyframes eng-pop { from { opacity:0; translate:0 12px; } }
